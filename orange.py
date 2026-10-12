@@ -24,24 +24,23 @@
 # DONE: Big enum variant checks
 # DONE: correct operator types with UNSPECIFIED_INT
 # DONE: hex and bin literals
-# TODO: skip char literals in find_through_strings
+# DONE: find through chars
+# DONE: polymorphic enums
+# TODO: stack arguments
+# TODO: big args
+# TODO: namespace aliasing
+# TODO: defer while
+# TODO: :variant_name on an enum variable
 # TODO: implicit arg ref for getitem / setitem
 # TODO: Single-field struct literals
 # TODO: better recursive type support
-# TODO: polymorphic enums
-# TODO: namespace aliasing
-# TODO: defer while
 # TODO: case statement
-# TODO: Multifield literals
+# TODO: Multi-field struct literals
 # TODO: enum consts
 # TODO: Allow 64-bit literals in operators
-# TODO: stack arguments
-# TODO: big args
 # TODO: check non-void return
 # TODO: more unaries
-# TODO: find through chars
 # TODO: const operations
-# TODO: enum:variant_name
 # TODO: double deref types
 # TODO: SDL bindings
 # TODO: a (better) way to cast variables, Exposed T, Self, :exposed
@@ -845,8 +844,8 @@ class Type:
 								if isinstance(field.type, str):
 									T = field.type
 									break
-							err('Polymorphic enums are not yet supported. '
-								f'(interpreting {T!r} as polymorphic)')
+							# err('Polymorphic enums are not yet supported. '
+							# 	f'(interpreting {T!r} as polymorphic)')
 
 						# print('Getting discr size of', curr_type)
 						if curr_type.last_field_id is not None:
@@ -858,7 +857,7 @@ class Type:
 								curr_type.last_field_id
 							)
 
-							curr_type.size += discriminator_size
+							if curr_type.size is not None: curr_type.size += discriminator_size
 							for field in curr_type.fields.values():
 								field.offset += discriminator_size
 
@@ -934,6 +933,7 @@ class Type:
 		instance.methods = self.methods
 		instance.children = self.children
 		instance.consts = self.consts
+		instance.last_field_id = self.last_field_id
 		self.instances[args] = instance
 
 		# print('GET INSTANCE FIELDS OF', self, self.fields, f'({instance.fields = })')
@@ -3268,7 +3268,7 @@ if __name__ == '__main__':
 							expected_split = [c.size for c in rhs_clauses]
 						)
 						if dest_type is UNSPECIFIED_INT or not dest_clauses:
-							err(f'Cannot assign to {dest}')
+							err(f'Cannot assign to {dest} ({dest_type = }, {dest_clauses = })')
 
 						if (
 							ret_type is not dest_type

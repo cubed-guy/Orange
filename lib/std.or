@@ -41,6 +41,11 @@ enum bool
 	end
 end
 
+enum Option T
+	let None void
+	let Some T
+end
+
 type UnboundArr T
 	let _ptr &T
 
@@ -177,11 +182,6 @@ type Dict K V
 
 		let index int
 		index = hash % cap
-
-		// printstr("Key pointer: ")
-		// printaddr(curr_key_ref)
-		// printstr("Key:         ")
-		// printaddr(*curr_key_ref)  // compiles only if key.deref is not None
 
 		let i int
 		i = 0

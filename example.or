@@ -946,6 +946,33 @@ end
 
 import snake "snake_game.or"
 
+fn options
+	let opt Option int
+	let optint int
+
+	print("Declared variable opt with size: ")
+	println(opt:type:size)
+
+	opt = Option int.None{}
+	if opt.None
+		println("None")
+	elif opt.Some -> optint
+		print("Found some int: ")
+		println(optint)
+	else
+		print("Unknown Option with dicriminant: ")
+		println(opt:disc)
+	end
+
+	opt = Option int.Some{142857}
+	if opt.None
+		println("None")
+	elif opt.Some -> optint
+		print("Found some int: ")
+		println(optint)
+	end
+end
+
 fn main
 	println("Hello, World!")
 
@@ -970,6 +997,7 @@ fn main
 	constants()
 	big_moves()
 	enums()
+	options()
 
 	// sdl_tests()
 	snake.snake_game()
