@@ -46,6 +46,12 @@ enum Option T
 	let Some T
 end
 
+// Added result type also. Just copying Rust at this point...
+enum Result T E
+	let Ok T
+	let Err E
+end
+
 type UnboundArr T
 	let _ptr &T
 
