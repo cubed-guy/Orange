@@ -507,7 +507,7 @@ class Type:
 
 				type_stack.append(curr_type)
 				curr_type_dict[name] = curr_type
-				print('ENUM    ', curr_type.name)
+				# print('ENUM    ', curr_type.name)
 				curr_type_dict = curr_type.children
 
 				# scope_level += 1  # scope level goes up and down only if in_function
@@ -545,7 +545,7 @@ class Type:
 
 				type_stack.append(curr_type)
 				curr_type_dict[name] = curr_type
-				print('TYPE    ', curr_type.name)
+				# print('TYPE    ', curr_type.name)
 				curr_type_dict = curr_type.children
 
 				# scope_level += 1  # scope level goes up and down only if in_function
@@ -762,7 +762,7 @@ class Type:
 					)
 
 					if isinstance(parse_type_result, ParseTypeError):
-						print(f'In {T.strip()!r}, {parse_type_result}')
+						# print(f'In {T.strip()!r}, {parse_type_result}')
 						...
 					else:
 						if len(parse_type_result) != 1:
@@ -2513,8 +2513,8 @@ def call_function(fn_header, arg_types, args_str, *, variables, caller_type = No
 		if subbed_type is UNSPECIFIED_INT:
 			type_mappings[typename] = INT_TYPE
 
-	if type_mappings:
-		print(f'{Shared.infile.name}:{Shared.line_no}: TYPE MAP {fn_header}{fn_header.args} AGAINST {arg_types} -> {type_mappings}')
+	# if type_mappings:
+	# 	print(f'{Shared.infile.name}:{Shared.line_no}: TYPE MAP {fn_header}{fn_header.args} AGAINST {arg_types} -> {type_mappings}')
 
 	try:
 		instance_key = tuple(type_mappings[typearg_name].name for typearg_name in fn_header.typeargs)

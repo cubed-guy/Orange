@@ -950,7 +950,7 @@ fn options
 	let opt Option int
 	let optint int
 
-	print("Declared variable opt with size: ")
+	print("Declared variable `opt` with size: ")
 	println(opt:type:size)
 
 	opt = Option int.None{}
@@ -960,7 +960,7 @@ fn options
 		print("Found some int: ")
 		println(optint)
 	else
-		print("Unknown Option with dicriminant: ")
+		print("Unknown Option with discriminant: ")
 		println(opt:disc)
 	end
 
