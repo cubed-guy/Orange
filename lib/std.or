@@ -85,6 +85,10 @@ type UnboundArr T
 			return
 		end
 	end
+
+	fn free: UnboundArr T self
+		free(self._ptr)
+	end
 end
 
 type Arr T
@@ -115,6 +119,10 @@ type Arr T
 			return
 		end
 		self.len = len
+	end
+
+	fn free: &Arr T self
+		self._arr:type.free(self._arr)
 	end
 
 	fn _print: &Arr T self
@@ -170,6 +178,10 @@ type Set T
 		end
 
 		return out
+	end
+
+	fn free: &Set T self
+		self.keys:type.free(self.keys)
 	end
 
 	fn index: &Set T self, T key -> int
@@ -260,6 +272,11 @@ type Dict K V
 		out.values:type.alloc(&out.values, cap)
 
 		return out
+	end
+
+	fn free: &Dict K V dict
+		dict._keyset:type.free(&dict._keyset)
+		dict.values:type.free(dict.values)
 	end
 
 	fn index: &Dict K V dict, K key -> int
