@@ -144,7 +144,8 @@ end
 
 // Most methods support only register-sized T.
 type Set T
-	let _arr Arr T
+	let keys UnboundArr T
+	let cap int
 	let used int
 
 	const PROBE_STEP 31
@@ -157,13 +158,14 @@ type Set T
 			cap = cap + 1  // cap must not be a multiple of the probe step
 		end
 
-		out._arr:type.alloc(&out._arr, cap)
+		out.cap = cap
 		out.used = 0
+		out.keys:type.alloc(&out.keys, cap)
 
 		let i int
 		i = 0
 		while i < cap
-			out._arr[i] = T::null  // For strings, "" is thus not considered a valid key. TODO: custom strcmp
+			out.keys[i] = T::null  // For strings, "" is thus not considered a valid key. TODO: custom strcmp
 			i = i + 1
 		end
 
@@ -188,7 +190,7 @@ type Set T
 		i = 0
 
 		let curr_key T
-		curr_key = self._arr[index]
+		curr_key = self.keys[index]
 
 		// return -1 only if there's no more space
 		while curr_key != T::null
@@ -200,7 +202,7 @@ type Set T
 			if index >= cap
 				index = index % cap
 			end
-			curr_key = self._arr[index]
+			curr_key = self.keys[index]
 
 			i = i + 1
 			if self.used < i
@@ -219,13 +221,12 @@ type Set T
 		end
 
 		// Existence check.
-		let key T
-		key = self._arr[index]
+		key = self.keys[index]
 		if key == T::null
 			return T:null
 		end
 
-		return &self._arr[index]
+		return &self.keys[index]
 	end
 
 	fn add: &Set T self, T key -> &T
@@ -236,7 +237,7 @@ type Set T
 		end
 
 		let key_ptr &T
-		key_ptr = &self._arr[index]
+		key_ptr = &self.keys[index]
 		if *key_ptr == T::null
 			*key_ptr = key
 			self.used = self.used + 1
@@ -247,86 +248,36 @@ type Set T
 end
 
 type Dict K V
-	let cap int
-	let keys UnboundArr K
+	let _keyset Set K
 	let values UnboundArr V
-	let used int
 
 	const PROBE_STEP 31
 
 	// So, this is a constructor? And it works? And it's in my language? Crazy!
 	fn new: int cap -> Dict K V
 		let out Dict K V
-
-		if cap%out:type::PROBE_STEP
-		else
-			cap = cap + 1  // cap must not be a multiple of the probe step
-		end
-
-		out.cap = cap
+		out._keyset = Set K.new(cap)
 		out.values:type.alloc(&out.values, cap)
-		out.keys:type.alloc(&out.keys, cap)
-		out.used = 0
-
-		let i int
-		i = 0
-		while i < cap
-			out.keys[i] = K::null  // For strings, "" is thus not considered a valid key. TODO: custom strcmp
-			// out.values[i] = V::null
-			i = i + 1
-		end
 
 		return out
 	end
 
 	fn index: &Dict K V dict, K key -> int
-		if dict == Dict K V:null
-			return 0-1
-		end
-
-		let hash u64
-		hash = K._hash(key)
-
-		let cap int
-		cap = dict.cap
-
-		let index int
-		index = hash % cap
-
-		let i int
-		i = 0
-
-		let curr_key K
-		curr_key = dict.keys[index]
-
-		// return -1 only if there's no more space
-		while curr_key != K::null
-			if curr_key == key
-				return index
-			end
-
-			index = index + dict:type:deref::PROBE_STEP
-			if index >= cap
-				index = index % cap
-			end
-			curr_key = dict.keys[index]
-
-			i = i + 1
-			if dict.used < i
-				return 0-1
-			end
-		end
-		return index
+		return Set K.index(&dict._keyset, key)
 	end
 
 	fn _getref: &Dict K V self, K key -> &V
 		let index int
 		index = Dict K V.index(self, key)
+		// print("Found index: ")
+		// println(index)
 		if index < 0
 			return V:null
 		end
 
-		key = self.keys[index]
+		// print("Fetching key from keys array at: ")
+		// printlnref(self.keys._ptr)
+		key = self._keyset.keys[index]
 		if key == K::null
 			return V:null  // null ptr to V
 		end
@@ -361,10 +312,10 @@ type Dict K V
 		end
 
 		let key_ptr &K
-		key_ptr = &self.keys[index]
+		key_ptr = &self._keyset.keys[index]
 		if *key_ptr == K::null
 			*key_ptr = key
-			self.used = self.used + 1
+			self._keyset.used = self._keyset.used + 1
 		end
 
 		return &self.values[index]
