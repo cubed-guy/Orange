@@ -26,6 +26,7 @@
 # DONE: hex and bin literals
 # DONE: find through chars
 # DONE: polymorphic enums
+# TODO: use more regs for exp codegen
 # TODO: stack arguments
 # TODO: big args
 # TODO: namespace aliasing
@@ -931,7 +932,7 @@ class Type:
 		instance.args = args
 		instance.parent = self
 		instance.methods = self.methods
-		instance.children = self.children
+		instance.children = self.children | local_types
 		instance.consts = self.consts
 		instance.last_field_id = self.last_field_id
 		self.instances[args] = instance
@@ -2429,7 +2430,7 @@ def call_function(fn_header, arg_types, args_str, *, variables, caller_type = No
 			arg_types.append(UNSPECIFIED_INT)
 			output(f'mov {arg_reg:8}, {alloc_fac}')
 		# return call_function_direct(fn_header, arg_types, variables=variables, caller_type=caller_type)
-		
+
 	# use fn_header.typeargs, fn_header.args
 	# We could store {typename: Type}, but rn we have {typename: typename}
 
